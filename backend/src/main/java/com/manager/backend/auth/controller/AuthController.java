@@ -3,6 +3,7 @@ package com.manager.backend.auth.controller;
 import com.manager.backend.auth.dto.SignUpResponseDto;
 import com.manager.backend.auth.dto.SignupRequestDto;
 import com.manager.backend.auth.service.AuthService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,14 +13,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
 public class AuthController {
     private final AuthService authService;
     @PostMapping("/signup")
-    public ResponseEntity<SignUpResponseDto> signup(@RequestBody SignupRequestDto signupRequestDto) {
+    public ResponseEntity<SignUpResponseDto> signup(@Valid @RequestBody SignupRequestDto dto) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(authService.signup(signupRequestDto));
+                .body(authService.signup(dto));
     }
 }

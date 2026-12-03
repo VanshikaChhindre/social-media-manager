@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
 
@@ -18,17 +20,15 @@ public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "user_Id")
-    private Long Id;
+    @Column(name = "user_id")
+    private Long id;
 
     @Column(name = "name", nullable = false, length = 100)
-    private String username;
+    private String name;
 
-    @Email
     @Column(name = "email", nullable = false, unique = true)
     private String email;
 
-    @Size(min = 6)
     @Column(name = "password", nullable = false)
     private String password;
 
@@ -36,7 +36,10 @@ public class User {
     private String refreshToken;
 
     @Column(name = "created_at", nullable = false, updatable = false)
+    @CreationTimestamp
     private Instant createdAt;
+
+    @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
