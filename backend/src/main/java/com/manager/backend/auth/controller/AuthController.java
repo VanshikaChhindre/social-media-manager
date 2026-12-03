@@ -1,5 +1,7 @@
 package com.manager.backend.auth.controller;
 
+import com.manager.backend.auth.dto.LoginRequestDto;
+import com.manager.backend.auth.dto.LoginResponseDto;
 import com.manager.backend.auth.dto.SignUpResponseDto;
 import com.manager.backend.auth.dto.SignupRequestDto;
 import com.manager.backend.auth.service.AuthService;
@@ -22,5 +24,10 @@ public class AuthController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(authService.signup(dto));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponseDto> login(@Valid @RequestBody LoginRequestDto dto){
+        return ResponseEntity.ok(authService.login(dto));
     }
 }

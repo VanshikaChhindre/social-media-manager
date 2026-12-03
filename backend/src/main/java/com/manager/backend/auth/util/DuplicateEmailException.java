@@ -1,4 +1,4 @@
-package com.manager.backend.auth.handler;
+package com.manager.backend.auth.util;
 
 public class DuplicateEmailException extends RuntimeException {
 
