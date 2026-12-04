@@ -1,13 +1,4 @@
 package com.manager.backend.auth.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+public record SignUpResponseDto(Long id, String name) {}
 
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
-public class SignUpResponseDto {
-    private Long id;
-    private String username;
-}
