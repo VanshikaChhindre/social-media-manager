@@ -10,13 +10,6 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class UserService {
 
-    private final UserRepository userRepository;
 
-    public MeResponseDto getUserId(Long userId) {
-        User user = userRepository.findById(userId).orElseThrow();
-        return new MeResponseDto(
-                user.getId(), user.getName(),  user.getEmail()
-        );
-    }
 
 }

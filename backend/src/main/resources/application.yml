@@ -15,4 +15,4 @@ management:
 
 
 jwt:
-  secret-key:${JWT_SECRET:vanshikasuperdupersecretkey}
+  secret-key: vanshika-super-duper-developer-secret-key-13102003-secured

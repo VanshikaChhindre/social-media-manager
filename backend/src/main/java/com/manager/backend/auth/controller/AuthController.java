@@ -28,6 +28,8 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponseDto> login(@Valid @RequestBody LoginRequestDto dto){
-        return ResponseEntity.ok(authService.login(dto));
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(authService.login(dto));
     }
 }

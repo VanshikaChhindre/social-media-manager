@@ -36,11 +36,11 @@ public class User implements UserDetails {
     @Column(name = "password_hash", nullable = false)
     private String password;
 
-    @Column(name = "email_verified")
-    private Boolean emailVerified;
+    @Column(name = "email_verified", nullable = false)
+    private Boolean emailVerified = false;
 
-    @Column(name = "status")
-    private String status;
+    @Column(name = "status", nullable = false)
+    private String status = "active";
 
     @Column(name = "created_at", nullable = false, updatable = false)
     @CreationTimestamp

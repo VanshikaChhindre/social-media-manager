@@ -37,6 +37,8 @@ public class AuthService {
                     .name(dto.name().trim())
                     .email(email)
                     .password(passwordEncoder.encode(dto.password()))
+                            .emailVerified(false)
+                            .status("active")
                     .build());
             return new SignUpResponseDto(user.getId(), user.getName());
         } catch (DataIntegrityViolationException e) {
