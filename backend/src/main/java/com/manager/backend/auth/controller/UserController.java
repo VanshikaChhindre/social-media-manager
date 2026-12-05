@@ -31,10 +31,9 @@ public class UserController {
         //now security context consists of jwt instead of user details which is nimbus default
         Jwt jwt = (Jwt) authentication.getPrincipal();
 
-        String email = jwt.getSubject();
+        Long userId = Long.valueOf(jwt.getSubject());
 
-        User user = userRepository.findByEmail(email)
-                .orElseThrow();
+        User user = userRepository.findById(userId).orElseThrow();
 
         return new MeResponseDto(
                 user.getId(),
