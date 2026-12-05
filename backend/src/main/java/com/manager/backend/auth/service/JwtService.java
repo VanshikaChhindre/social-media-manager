@@ -30,6 +30,7 @@ public class JwtService {
                 .compact();
     }
 
+    //Nimbus/Spring Resource Server is going to do that validation now so the following methods are not required anymore
     public String extractEmail(String token) {
         return parseClaims(token).getSubject();
     }
