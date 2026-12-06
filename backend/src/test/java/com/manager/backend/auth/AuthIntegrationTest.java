@@ -234,4 +234,25 @@ class AuthIntegrationTest {
                         .header("Authorization", "Bearer this-is-not-a-real-jwt"))
                 .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void logout_shouldRevokeRefreshToken() throws Exception {
+        createUser();
+
+        String refreshToken = loginAndGetRefreshToken();
+
+        mockMvc.perform(post("/api/v1/auth/logout")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {"refreshToken": "%s"}
+                            """.formatted(refreshToken)))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {"refreshToken": "%s"}
+                            """.formatted(refreshToken)))
+                .andExpect(status().isUnauthorized());
+    }
 }

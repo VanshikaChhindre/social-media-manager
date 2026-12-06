@@ -116,4 +116,20 @@ public class AuthService {
         );
 
     }
+
+    @Transactional
+    public void logout(String rawRefreshToken) {
+
+        String refreshTokenHash =
+                refreshTokenService.hashRefreshToken(rawRefreshToken);
+
+        Session session = sessionRepository
+                .findByRefreshTokenHashAndRevokedAtIsNull(refreshTokenHash)
+                .orElseThrow(() ->
+                        new UnauthorizedException("Invalid refresh token"));
+
+        session.setRevokedAt(Instant.now());
+
+        sessionRepository.save(session);
+    }
 }
