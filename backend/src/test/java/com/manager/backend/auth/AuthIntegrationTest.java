@@ -21,9 +21,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-//@SpringBootTest
-//@Testcontainers
-//@AutoConfigureMockMvc
+@SpringBootTest
+@Testcontainers
+@AutoConfigureMockMvc
 class AuthIntegrationTest {
 
     private static final String NAME = "test";
@@ -42,7 +42,6 @@ class AuthIntegrationTest {
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
-        registry.add("spring.jpa.hibernate.ddl-auto", () -> "create-drop"); // skip if you use Flyway/Liquibase
     }
 
     @Autowired private MockMvc mockMvc;
@@ -70,24 +69,39 @@ class AuthIntegrationTest {
                 .andExpect(status().isCreated());
     }
 
-    private String loginAndGetToken() throws Exception {
+    private String loginAndGetAccessToken() throws Exception {
         String body = mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(EMAIL, PASSWORD)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.jwt").exists())
+                .andExpect(jsonPath("$.accessToken").exists())
+                .andExpect(jsonPath("$.refreshToken").exists())
                 .andReturn().getResponse().getContentAsString();
 
-        return JsonPath.read(body, "$.jwt");   // com.jayway.jsonpath.JsonPath
+        return JsonPath.read(body, "$.accessToken");   // com.jayway.jsonpath.JsonPath
+    }
+
+    private String loginAndGetRefreshToken() throws Exception {
+        String body = mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(EMAIL, PASSWORD)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").exists())
+                .andExpect(jsonPath("$.refreshToken").exists())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        return JsonPath.read(body, "$.refreshToken");
     }
 
     @Test
     void login_withCorrectPassword_shouldReturnTokenAndAllowMe() throws Exception {
         createUser();
-        String token = loginAndGetToken();
+        String accessToken = loginAndGetAccessToken();
 
         mockMvc.perform(get("/api/v1/users/me")
-                        .header("Authorization", "Bearer " + token))
+                        .header("Authorization", "Bearer " + accessToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value(EMAIL))
                 .andExpect(jsonPath("$.name").value(NAME));
@@ -121,6 +135,92 @@ class AuthIntegrationTest {
 
         assertThat(unknownEmail).isEqualTo(wrongPassword);
     }
+
+    @Test
+    void refresh_shouldRotateRefreshToken() throws Exception {
+        createUser();
+
+        String oldRefreshToken = loginAndGetRefreshToken();
+
+        String body = mockMvc.perform(post("/api/v1/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"refreshToken": "%s"}
+                                """.formatted(oldRefreshToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").exists())
+                .andExpect(jsonPath("$.refreshToken").exists())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String newRefreshToken = JsonPath.read(body, "$.refreshToken");
+
+        assertThat(newRefreshToken)
+                .isNotEqualTo(oldRefreshToken);
+    }
+
+    @Test
+    void refresh_withOldRefreshToken_shouldReturn401AfterRotation() throws Exception {
+        createUser();
+
+        String oldRefreshToken = loginAndGetRefreshToken();
+
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"refreshToken": "%s"}
+                                """.formatted(oldRefreshToken)))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"refreshToken": "%s"}
+                                """.formatted(oldRefreshToken)))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void refresh_withNewRefreshToken_shouldWorkAfterRotation() throws Exception {
+        createUser();
+
+        String oldRefreshToken = loginAndGetRefreshToken();
+
+        String body = mockMvc.perform(post("/api/v1/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"refreshToken": "%s"}
+                                """.formatted(oldRefreshToken)))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String newRefreshToken = JsonPath.read(body, "$.refreshToken");
+
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"refreshToken": "%s"}
+                                """.formatted(newRefreshToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").exists())
+                .andExpect(jsonPath("$.refreshToken").exists());
+    }
+
+    @Test
+    void refresh_withInvalidRefreshToken_shouldReturn401() throws Exception {
+        createUser();
+
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"refreshToken": "not-a-real-refresh-token"}
+                                """))
+                .andExpect(status().isUnauthorized());
+    }
+
 
     @Test
     void me_withoutToken_shouldReturn401() throws Exception {

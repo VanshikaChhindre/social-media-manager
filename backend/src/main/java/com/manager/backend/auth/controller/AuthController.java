@@ -1,9 +1,6 @@
 package com.manager.backend.auth.controller;
 
-import com.manager.backend.auth.dto.LoginRequestDto;
-import com.manager.backend.auth.dto.LoginResponseDto;
-import com.manager.backend.auth.dto.SignUpResponseDto;
-import com.manager.backend.auth.dto.SignupRequestDto;
+import com.manager.backend.auth.dto.*;
 import com.manager.backend.auth.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -31,5 +28,12 @@ public class AuthController {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(authService.login(dto));
+    }
+
+    @PostMapping("/refresh")
+    public  ResponseEntity<LoginResponseDto> refresh(@Valid @RequestBody RefreshRequestDto dto) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(authService.refresh(dto.refreshToken()));
     }
 }
