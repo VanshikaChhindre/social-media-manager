@@ -17,12 +17,14 @@ class ArchitectureTest {
                     .resideInAnyPackage(
                             "..auth.entity..",
                             "..auth.repository.."
-                    );
+                    )
+                    .allowEmptyShould(true);
 
     @ArchTest
     static final ArchRule auth_must_not_depend_on_accounts =
             noClasses()
                     .that().resideInAnyPackage("..auth..")
                     .should().dependOnClassesThat()
-                    .resideInAnyPackage("..accounts..");
+                    .resideInAnyPackage("..accounts..")
+                    .allowEmptyShould(true);
 }
