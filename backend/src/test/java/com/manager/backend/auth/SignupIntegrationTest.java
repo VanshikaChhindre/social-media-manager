@@ -26,7 +26,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 @SpringBootTest
-@Testcontainers
 @AutoConfigureMockMvc
 public class SignupIntegrationTest extends IntegrationTestBase{
 

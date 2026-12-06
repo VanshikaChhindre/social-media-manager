@@ -6,15 +6,18 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-@Testcontainers
+
 public abstract class IntegrationTestBase {
 
-    @Container
     static PostgreSQLContainer<?> postgres =
             new PostgreSQLContainer<>("postgres:17")
                     .withDatabaseName("testdb")
                     .withUsername("test")
                     .withPassword("test");
+
+    static {
+        postgres.start();
+    }
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
